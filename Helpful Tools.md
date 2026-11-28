@@ -4,16 +4,21 @@ This file is a running doc of helpful tools, initially this will contain tools o
 ## Misc
 Sliver and Mythic C2 Frameworks
 
+https://github.com/BaaRai/ARTEX/tree/main
+
 ## Web Pentesting
 
 
 ## Network Pentesting
-yersinia - network penetration testing tool designed to analyze and exploit vulnerabilities in data link Layer 2 network protocols.
+- yersinia (net pentest tool to analyze and exploit vulns in Layer 2 net protocols)
 
 ## OSINT
 - https://tools.osintnewsletter.com/osint-tools
 - https://github.com/hunxbyts/ghosttrack
 - https://github.com/divinelabio/Argus
+- exiftool (for photos)
+- https://github.com/sherlock-project/sherlock (social media tracking)
+- https://github.com/laramies/theharvester
 
 ## Github Repos
 - https://vx-underground.org/ (github version currently down)
