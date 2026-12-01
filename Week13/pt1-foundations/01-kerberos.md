@@ -12,6 +12,12 @@ Attack surfaces probes, `nmap -sV -p 88,389,445 192.168.77.53`:
 
 <img width="1082" height="263" alt="image" src="https://github.com/user-attachments/assets/b9737de5-8efd-4072-bb66-b171ec15ffae" />
 
+| Port | Service | Attack class it enables |
+|---|---|---|
+| 88/TCP | Kerberos | TGT/TGS attacks — Kerberoasting and Golden/Silver ticket forgery. |
+| 389/TCP | LDAP | Directory enumeration — pulling users, SPNs, and group membership. |
+| 445/TCP | SMB | File shares plus remote execution (psexec/wmiexec/smbexec) and payload staging. |
+
 Setup kerberos client config for lab:
 ```
 cat > /tmp/krb5.conf <<'EOF'
