@@ -36,4 +36,25 @@ EOF
 
 Why set KRB5_CONFIG=/tmp/krb5.conf: Kerberos normally relies on DNS to find the domain controller (the KDC or Key Distribution Center). This lab's DNS doesn't answer those lookups the way the attacker tools expect, so instead of guessing, we hand Kerberos a config file that names the DC directly by IP (192.168.77.53) and turns DNS lookups off. Every impacket command from here on is prefixed with KRB5_CONFIG=/tmp/krb5.conf so it reads that file and talks straight to the DC. Skip it and the ticket tools can hang or fail trying to resolve a KDC that isn't published.
 
+Lab Map:
+
+```mermaid
+flowchart LR
+    subgraph mesh["Isolated mesh &bull; 192.168.77.0/24 &bull; ws08.local"]
+        kali["kali<br/>Attacker &bull; Kali Linux<br/>192.168.77.2"]
+        win11["ws08-win11<br/>Windows 11 client<br/>foothold / pivot host<br/>192.168.77.100"]
+        dc["ws08-dc<br/>Domain Controller &bull; Server 2025<br/>AD DS / DNS / KDC &bull; holds all account keys<br/>192.168.77.53"]
+    end
+
+    kali -->|"RDP 3389 &bull; initial access / C2"| win11
+    kali -->|"Kerberos 88 / LDAP 389 / SMB 445"| dc
+    win11 -.->|"pivot / lateral movement"| dc
+
+    classDef attacker fill:#0d2137,stroke:#1f6feb,color:#e6edf3;
+    classDef client fill:#06232a,stroke:#1f9fb8,color:#e6edf3;
+    classDef dcnode fill:#2b2206,stroke:#b8860b,color:#e6edf3;
+    class kali attacker;
+    class win11 client;
+    class dc dcnode;
+```
 ## Kerberos
