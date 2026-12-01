@@ -19,3 +19,5 @@ Note that this differs from the original lab structure in that each phase's task
 Lab is largely structured as found in guide layout. Notable exception is task 14 which is the full attack chain.
 This task will be in the main directory rather than phase 4. The loot directory will contain everything extracted from the victim machine(s).
 This might include TGS hashes, cracked credentions, krbtgt key, etc. In addition, scripts will contain any external scripts that are used.
+
+Also note that the first deliverable for "Lab Access and Tool Check" is bundled in with 01-kerberos.md in pt1-foundations.
