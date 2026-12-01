@@ -117,9 +117,6 @@ sequenceDiagram
     S-->>C: Access granted — service decrypts with its own key, trusts PAC
 ```
 
-- **TGT is signed with:** the **krbtgt key**
-- **Service ticket is encrypted with:** the **service account's key**
-
 **What the PAC claims, and who signs it:** The PAC is the identity blob inside every ticket. It claims who the ticket holder is (user RID, group memberships, and the ticket's validity window) and the **KDC signs it with the krbtgt key**, which is why services trust it without re-verifying.
 
 **Why any domain user can kerberoast any SPN account:** In step 2 the KDC issues a service ticket for any requested SPN without checking authorization, and encrypts it with the service account's password-derived key so any authenticated user can request one and brute-force that key offline.
