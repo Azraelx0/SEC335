@@ -65,3 +65,61 @@ flowchart LR
     class dc dcnode;
 ```
 ## Kerberos
+
+Every technique that follows is a forged or abused Kerberos ticket, so the mechanics come first. Kerberos is a ticket system built on one idea: **tickets are signed or encrypted with keys, and whoever holds a key can mint or read the tickets that key protects.**
+
+### The cast
+- **Client** — the authenticating account; in this lab, `student01`. It holds a password, and the domain stores the key derived from it.
+- **KDC (Key Distribution Center)** — runs on the DC. Two services in one: the **AS** (verifies identity) and the **TGS** (issues tickets for specific services).
+- **Service / SPN** — any service with a Service Principal Name, e.g. `MSSQLSvc/ws08-sql.ws08.local` -> `svc_sql`. The SPN tells Kerberos which account's key encrypts that service's ticket.
+- **krbtgt** — the account whose key signs every TGT. No one logs in as it. Its key is the domain's root of trust: with it, an attacker can mint tickets the KDC will believe (Golden Ticket).
+- **PAC (Privilege Attribute Certificate)** — the blob inside a ticket stating the holder's identity (user, groups, validity). Services trust it because the KDC signed it.
+
+### The three-step exchange
+1. **AS-REQ / AS-REP** — the client authenticates with its password and receives a **TGT**. The TGT is signed with the **krbtgt key**, and its PAC states the client's identity.
+2. **TGS-REQ / TGS-REP** — the client presents the TGT and receives a **service ticket** for one SPN. That ticket is encrypted with the **service account's key** and carries the same PAC.
+3. **AP-REQ** — the client presents the service ticket to the service, which decrypts it with its own key, trusts the PAC, and grants access.
+
+Two facts cause all the damage later: first, in step 2 the KDC never checks whether the requester is permitted to use a service so any authenticated user can request a ticket for any SPN. Second, a ticket is only as trustworthy as the key that signed it.
+
+### Why the lab uses RC4
+A recovered hash is only as weak as the ticket's encryption type. **RC4 (etype 23)** uses the account's NT hash directly -> `$krb5tgs$23$`, cracked quickly (hashcat 13100). **AES256 (etype 18)** is PBKDF2 with thousands of iterations -> `$krb5tgs$18$`, slow by design. Server 2025 defaults to AES, so this lab deliberately marks the service accounts RC4-only, letting roasting yield fast-crackable hashes as it is a simulated environment. In the real-world roasting usually returns AES and costs GPU-days. The weakening affects **cracking speed only** when tickets are forged later, this KDC rejects RC4 and requires AES256.
+
+### The attack map
+Each later task breaks one part of the exchange:
+
+| Attack | Step abused | The flaw | Task |
+|---|---|---|---|
+| Kerberoasting | Step 2 | Any user can request a service ticket for any SPN; the reply is encrypted with the service account's password-derived key, then cracked offline | Task 5 |
+| DCSync | Replication | Domain Admins can legitimately replicate all secrets from the DC over the network which is abused to pull hashes | Task 7 |
+| Golden Ticket | Step 1 | With the krbtgt key, an attacker forges TGTs with any PAC, so any user, any groups, any lifetime | Task 8 |
+| Silver Ticket | Step 2 | With a service account's key, an attacker forges service tickets for that service offline, with no KDC contact | Task 9 |
+| Pass-the-Hash | NTLM / RC4 key | The NT hash is the credential (and the RC4 Kerberos key) so hashes are reusable passwords | Task 12 |
+
+---
+
+## Task 2 — Kerberos Fundamentals
+
+The AS/TGS exchange, with the key used at each step:
+
+```mermaid
+sequenceDiagram
+    participant C as Client (student01)
+    participant AS as KDC · AS
+    participant TGS as KDC · TGS
+    participant S as Service (SPN)
+
+    C->>AS: AS-REQ — authenticate with password
+    AS-->>C: AS-REP — TGT, signed with krbtgt key (carries PAC)
+    C->>TGS: TGS-REQ — present TGT, request one SPN
+    TGS-->>C: TGS-REP — service ticket, encrypted with service account key (repeats PAC)
+    C->>S: AP-REQ — present service ticket
+    S-->>C: Access granted — service decrypts with its own key, trusts PAC
+```
+
+- **TGT is signed with:** the **krbtgt key**
+- **Service ticket is encrypted with:** the **service account's key**
+
+**What the PAC claims, and who signs it:** The PAC is the identity blob inside every ticket. It claims who the ticket holder is (user RID, group memberships, and the ticket's validity window) and the **KDC signs it with the krbtgt key**, which is why services trust it without re-verifying.
+
+**Why any domain user can kerberoast any SPN account:** In step 2 the KDC issues a service ticket for any requested SPN without checking authorization, and encrypts it with the service account's password-derived key so any authenticated user can request one and brute-force that key offline.
