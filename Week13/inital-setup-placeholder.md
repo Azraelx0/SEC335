@@ -12,7 +12,8 @@ Command to rdp into the windows box: `xfreerdp /v:192.168.77.100 /u:<user> /p:<p
 
 ## Repo Naming Conventions
 Every phase of the lab or attack is broken into a directory labelled pt1, pt2, etc.
-Every file within those parts will be labelled by number starting at 01, 02, etc., to ensure they can be easily read in order.
+Every file within those parts will be labelled by number starting at 01, 02, etc., to ensure they can be easily read in order in their respective phases. 
+Note that this differs from the original lab structure in that each phase's tasks restart at 01 rather than counting each task separately up to 14.
 
 ## Repo Structure Notes
 Lab is largely structured as found in guide layout. Notable exception is task 14 which is the full attack chain.
