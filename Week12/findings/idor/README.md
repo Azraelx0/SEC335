@@ -31,8 +31,6 @@ Cookie:
 
 The server responded with `200 OK` and the full, populated applicant form rather than redirecting to a login page. This confirms the endpoint applies no authorization check.
 
-<!-- screenshot: Repeater showing empty Cookie header and 200 OK returning the populated CUTM00003 form -->
-
 ### 3. Verify on a second record
 
 To show the reference is not authorization checked for any record, the tester repeated the request unauthenticated with a different identifier:
@@ -43,8 +41,6 @@ Cookie:
 ```
 
 The response returned a different applicant's complete record (`CUTM00010`), including name, parents' names and occupations, parents' income, sex, correspondent and permanent addresses, contact numbers, nationality, and academic details.
-
-<!-- screenshot: unauthenticated viewform.php?id=CUTM00010 rendering the full populated record for a different applicant -->
 
 ### 4. Enumeration
 
