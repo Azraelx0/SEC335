@@ -1,4 +1,5 @@
 # Lab Access & Tool Check
+The first thing done in this lab is to confirm access levels and tool checks.
 
 Confirm attacker IP, `hostname -I` or `ip addr`:
 
