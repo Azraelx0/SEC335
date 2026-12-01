@@ -12,4 +12,26 @@ Attack surfaces probes, `nmap -sV -p 88,389,445 192.168.77.53`:
 
 <img width="1082" height="263" alt="image" src="https://github.com/user-attachments/assets/b9737de5-8efd-4072-bb66-b171ec15ffae" />
 
-## Kerberose
+Setup kerberos client config for lab:
+```
+cat > /tmp/krb5.conf <<'EOF'
+[libdefaults]
+    default_realm = WS08.LOCAL
+    dns_lookup_kdc = false
+    dns_lookup_realm = false
+    rdns = false
+    ticket_lifetime = 24h
+    forwardable = true
+[realms]
+    WS08.LOCAL = {
+        kdc = 192.168.77.53
+        admin_server = 192.168.77.53
+    }
+[domain_realm]
+    .ws08.local = WS08.LOCAL
+    ws08.local = WS08.LOCAL
+EOF
+```
+<img width="325" height="337" alt="image" src="https://github.com/user-attachments/assets/4d7ea922-d241-4e44-bef9-8933137268c0" />
+
+## Kerberos
