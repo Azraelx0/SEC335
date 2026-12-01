@@ -1,3 +1,17 @@
-Scope: ws-08 lab mesh (192.168.77.0/24): the DC at 192.168.77.53 and the workstation at 192.168.77.100. attacker Kali ip 192.168.77.2
+## Scope
+ws-08 lab mesh (192.168.77.0/24): 
 
-command to rdp into the windows box: `xfreerdp /v:192.168.77.100 /u:<user> /p:<pass> /cert:ignore`
+- Domain Controller (DC) at `192.168.77.53`
+- Windows workstation at `192.168.77.100`
+- Kali (Attacker) at `192.168.77.2`
+
+## Common Commands
+Command to rdp into the windows box: `xfreerdp /v:192.168.77.100 /u:<user> /p:<pass> /cert:ignore`
+
+## Repo Naming Conventions
+Every phase of the lab or attack is broken into a directory labelled pt1, pt2, etc.
+
+## Repo Structure Notes
+Lab is largely structured as found in guide layout. Notable exception is task 14 which is the full attack chain.
+This task will be in the main directory rather than phase 4. The loot directory will contain everything extracted from the victim machine(s).
+This might include TGS hashes, cracked credentions, krbtgt key, etc. In addition, scripts will contain any external scripts that are used.
