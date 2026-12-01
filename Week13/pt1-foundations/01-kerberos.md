@@ -34,4 +34,6 @@ EOF
 ```
 <img width="325" height="337" alt="image" src="https://github.com/user-attachments/assets/4d7ea922-d241-4e44-bef9-8933137268c0" />
 
+Why set KRB5_CONFIG=/tmp/krb5.conf: Kerberos normally relies on DNS to find the domain controller (the KDC or Key Distribution Center). This lab's DNS doesn't answer those lookups the way the attacker tools expect, so instead of guessing, we hand Kerberos a config file that names the DC directly by IP (192.168.77.53) and turns DNS lookups off. Every impacket command from here on is prefixed with KRB5_CONFIG=/tmp/krb5.conf so it reads that file and talks straight to the DC. Skip it and the ticket tools can hang or fail trying to resolve a KDC that isn't published.
+
 ## Kerberos
