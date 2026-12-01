@@ -1,3 +1,5 @@
+# this file will be deleted later, it simply serves as a notepad for initial lab setup and will be imported to the final files once done.
+
 ## Scope
 ws-08 lab mesh (192.168.77.0/24): 
 
