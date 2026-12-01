@@ -98,7 +98,7 @@ Each later task breaks one part of the exchange:
 
 ---
 
-## Task 2 — Kerberos Fundamentals
+## Lab Deliverable: Kerberos Fundamentals
 
 The AS/TGS exchange, with the key used at each step:
 
