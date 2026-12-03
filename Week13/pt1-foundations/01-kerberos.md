@@ -9,6 +9,10 @@ Confirm reachability to DC, `ping -c 3 192.168.77.53`:
 
 <img width="571" height="202" alt="image" src="https://github.com/user-attachments/assets/7f90c16b-36f8-4761-a4e7-8f334f50d175" />
 
+RDP confirmation, `xfreerdp /v:192.168.77.100 /u:<user> /p:<pass> /cert:ignore`
+
+<img width="1044" height="852" alt="image" src="https://github.com/user-attachments/assets/1a96f4c5-9e82-46a0-af01-be7f4a7aeb55" />
+
 Attack surfaces probes, `nmap -sV -p 88,389,445 192.168.77.53`:
 
 <img width="1082" height="263" alt="image" src="https://github.com/user-attachments/assets/b9737de5-8efd-4072-bb66-b171ec15ffae" />
