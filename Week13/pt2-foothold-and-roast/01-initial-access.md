@@ -6,7 +6,7 @@
 
 ## Overview
 
-Every intrusion begins with a foothold. In the real world that is a phishing attachment, a trojanized installer, or an exposed service exploited months earlier. In this lab it is a RAT executed on the Windows 11 workstation that opens a command channel back to Kali.
+Every intrusion begins with a foothold. This could be a phishing attachment, a trojanized installer, or an exposed service exploited months earlier. In this lab it is a RAT executed on the Windows 11 workstation that opens a command channel back to Kali.
 
 The payload is a **reverse (callback) payload**: the victim initiates the connection outbound to the operator rather than the operator connecting in. This matters because the victim's inbound firewall and NAT become irrelevant, and the traffic looks like ordinary outbound activity instead of an inbound attack.
 
@@ -14,7 +14,7 @@ Rather than drop an executable, this foothold was established with Metasploit `w
 
 ## Steps
 
-### 1. Stand up the stager and listener on Kali
+### 1. Setup the stager and listener on Kali
 
 `web_delivery` hosts the stager and starts the matching handler in one step, then prints the command to run on the target:
 
@@ -37,7 +37,7 @@ The module returns the stager URL and the one-line PowerShell command to execute
 
 The generated `powershell.exe -nop -w hidden -e <base64>` command was run on ws08-win11 to trigger the callback. The command fetches the stager over HTTP from Kali and runs it in memory, and the handler catches the resulting session.
 
-**Lab note:** delivery is simulated here. With no second operator available to run the payload, the workstation was reached over RDP using the valid local admin account and the command was executed directly. In a real intrusion this step would be a phishing lure or a trojanized download. Windows Defender real-time protection was disabled on the lab box beforehand, because the default stager is signatured and AMSI would otherwise block it; evasion is out of scope for this task, which tests the callback and the foothold.
+**Lab note:** Obviously in this scenario delivery is simulated here. Without a second person or "victim" available to run the payload, the workstation was reached over RDP using the valid local admin account and the command was executed directly. Windows Defender real-time protection was disabled on the lab box beforehand since the default stager is signatured and AMSI would block it.
 
 ### 3. Interact with the session
 
@@ -49,9 +49,9 @@ With the session open, `sysinfo` and `getuid` confirm the host and the account t
 
 ## What this reveals to an attacker
 
-The foothold is code execution on a single workstation as a local administrator, and nothing more. `WS08\Docker` has no domain rights, no tickets, and no keys. Its value is the command channel and the position it provides: a place inside the network to enumerate the domain and launch the Kerberos attacks that follow. The gap between code on one box and control of the domain is what the rest of this engagement closes.
+The foothold is code execution on a single workstation as a local administrator. `WS08\Docker` has no domain rights, no tickets, and no keys. The value here is the command channel and its place inside the network to enumerate the domain and launch the Kerberos attacks that follow.
 
-The callback's four-tuple is the workstation `192.168.77.100` connecting outbound to the listener at `192.168.77.2:6004`. Because the victim opened that connection, no inbound rule was needed and the activity blends with normal outbound traffic. Loading the agent in memory means no executable landed on disk for a file scanner to find.
+The callback's four-tuple is the workstation `192.168.77.100` connecting outbound to the listener at `192.168.77.2:6004`. Because the victim opened that connection an inbound rule was not needed and the activity blends in with normal outbound traffic. Loading the agent in memory means no executable landed on disk for a file scanner to find.
 
 ## Remediation
 
