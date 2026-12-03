@@ -4,15 +4,25 @@ Whether attacking a Web application or Active Directory, the method is the same:
 ## The kill chain
 
 ```mermaid
-flowchart TD
-    A["1. Initial access<br/>RAT on ws08-win11, C2 callback to Kali<br/>Task 3"]
-    B["2. Recon<br/>locate the DC, Domain Admins, SPN accounts<br/>Task 4"]
-    C["3. Kerberoasting<br/>request TGS-REP hashes, crack them offline<br/>Tasks 5 to 6"]
-    D["4. DCSync<br/>an over-privileged account dumps the domain keys<br/>Task 7"]
-    E["5. Golden Ticket<br/>forge a TGT with the krbtgt key, domain-wide power<br/>Task 8"]
-    F["6. Silver Ticket<br/>forge a TGS with a service key, stealthy access<br/>Task 9"]
+flowchart TB
+  subgraph row1[" "]
+    direction LR
+    A["1. Initial access<br/>RAT on ws08-win11, C2 callback to Kali<br/>Task 3"] --> B["2. Recon<br/>locate the DC, Domain Admins, SPN accounts<br/>Task 4"] --> C["3. Kerberoasting<br/>request TGS-REP hashes, crack them offline<br/>Tasks 5 to 6"]
+  end
+  subgraph row2[" "]
+    direction RL
+    D["4. DCSync<br/>an over-privileged account dumps the domain keys<br/>Task 7"] --> E["5. Golden Ticket<br/>forge a TGT with the krbtgt key, domain-wide power<br/>Task 8"] --> F["6. Silver Ticket<br/>forge a TGS with a service key, stealthy access<br/>Task 9"]
+  end
+  subgraph row3[" "]
+    direction LR
     G["7. Post-exploitation<br/>persistence and reuse of that access<br/>Tasks 11 to 12"]
-    A --> B --> C --> D --> E --> F --> G
+  end
+  C --> D
+  F --> G
+
+  style row1 fill:none,stroke:none
+  style row2 fill:none,stroke:none
+  style row3 fill:none,stroke:none
 ```
 
 Each link exists because the previous one made it possible. A cracked service password is only a password until recon shows the account is a Domain Admin; DCSync turns that into the krbtgt key; and that key becomes a ticket that survives every password reset in the domain. In the report that follows, this chain is the structure: **finding, evidence, impact.**
