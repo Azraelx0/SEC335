@@ -1,6 +1,7 @@
-Web application or Active Directory, the method is the same: understand the environment, find the flaw, exploit it, explain why it worked, and record the fix. The sections below set out the kill chain this engagement follows, the ATT&CK vocabulary used to describe it, and the working loop applied at every step.
+# Methodology
+Whether attacking a Web application or Active Directory, the method is the same: understand the environment, find the flaw, exploit it, explain why it worked, and record the fix. The sections below set out the kill chain this engagement follows, the ATT&CK vocabulary used to describe it, and the working loop applied at every step.
 
-### The kill chain
+## The kill chain
 
 ```mermaid
 flowchart TD
@@ -16,7 +17,7 @@ flowchart TD
 
 Each link exists because the previous one made it possible. A cracked service password is only a password until recon shows the account is a Domain Admin; DCSync turns that into the krbtgt key; and that key becomes a ticket that survives every password reset in the domain. In the report that follows, this chain is the structure: **finding, evidence, impact.**
 
-### ATT&CK mapping
+## ATT&CK mapping
 Each phase maps to the technique a defender would use to name it:
 
 | Phase | Technique |
@@ -36,5 +37,5 @@ Each phase maps to the technique a defender would use to name it:
 - **Fix is part of the exercise.** Every finding ends with its defensive fix. A finding without a remediation is incomplete work.
 - **Evidence at every hop.** Command output is written to files, because an engagement is reviewed months later from those logs.
 
-### The golden signal
+## The golden signal
 In the web module the signal was a difference between two responses. In Active Directory the signal is an identity asserting more than it should: a service account in Domain Admins, a ticket with a ten-year lifetime, a replication request from a host that is not a domain controller. The method is tuned to spot the assertion that does not belong.
