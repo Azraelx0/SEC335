@@ -1,6 +1,6 @@
 # Initial Access: RAT to Kali C2
 
-**Graded Task 3 (required)**
+**Task 3**
 **Technique:** T1059.001 PowerShell, T1105 Ingress Tool Transfer, T1204 User Execution
 **Attacker:** Kali `192.168.77.2` · **Target:** ws08-win11 `192.168.77.100`
 
