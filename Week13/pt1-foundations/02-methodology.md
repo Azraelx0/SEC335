@@ -3,7 +3,7 @@ Whether attacking a Web application or Active Directory, the method is the same:
 
 ## The kill chain
 
-
+![WS08 kill chain](../assets/kill-chain.svg)
 
 Each link exists because the previous one made it possible. A cracked service password is only a password until recon shows the account is a Domain Admin; DCSync turns that into the krbtgt key; and that key becomes a ticket that survives every password reset in the domain. In the report that follows, this chain is the structure: **finding, evidence, impact.**
 
