@@ -20,7 +20,7 @@ The forge needs the domain SID, which any low-privilege user can read:
 impacket-lookupsid 'ws08.local/student01:ChamplainWaze!@192.168.77.53' | grep -oE 'S-1-5-21-[0-9-]+' | head -1
 ```
 
-<img width="970" height="85" alt="image" src="https://github.com/user-attachments/assets/0aab0e53-8c0d-4b0c-9b3c-b71474b99e14" />
+<img width="971" height="97" alt="image" src="https://github.com/user-attachments/assets/24d405e2-54d3-4742-97a9-971291d2f54f" />
 
 ### 2. Forge the AES256 Golden Ticket
 
