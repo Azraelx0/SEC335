@@ -48,7 +48,7 @@ socks5 127.0.0.1 1080
 proxychains -q impacket-secretsdump 'ws08.local/svc_backup:trustno1!@192.168.77.53' -outputfile /tmp/dump
 ```
 
-<img width="1257" height="811" src="https://github.com/user-attachments/assets/47c3031c-d0a9-4bcd-a0b9-224618e6a76a" />
+<img width="1278" height="634" alt="image" src="https://github.com/user-attachments/assets/d75e9054-0ae8-4741-9227-899488ea2882" />
 
 **Lab note:** DCSync must run as `svc_backup`, the planted Domain Admin, not as the workstation's `NT AUTHORITY\SYSTEM`. The workstation machine account has no replication rights, so a DCSync from SYSTEM fails with `GetNCChanges: 0x000020f7`. Recon finding `svc_backup` in Domain Admins is exactly what turns a workstation foothold into total domain compromise. If secretsdump returns `KRB_AP_ERR_SKEW`, run it under `faketime` to align with the DC clock.
 
