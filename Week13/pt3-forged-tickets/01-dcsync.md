@@ -19,7 +19,7 @@ run autoroute -s 192.168.77.0/24
 run autoroute -p
 ```
 
-<img width="660" height="346" alt="autoroute registering a route to the 192.168.77.0/24 subnet through the meterpreter session" src="https://github.com/user-attachments/assets/4df03181-1b37-49b9-9c25-4fe1b377cdcc" />
+<img width="660" height="346" src="https://github.com/user-attachments/assets/4df03181-1b37-49b9-9c25-4fe1b377cdcc" />
 
 **Lab note:** the lesson's primary path runs an impacket copy on the pivot, but impacket is not installed on the Windows workstation (`'impacket-secretsdump' is not recognized`). The Kali-side tool was then routed through the pivot instead, using a SOCKS proxy over the meterpreter session together with proxychains. The traffic still enters the network from the pivot's position, which is the point of the lateral-movement simulation.
 
