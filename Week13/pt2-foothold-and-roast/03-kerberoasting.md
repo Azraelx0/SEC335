@@ -10,7 +10,7 @@ Recon identified three accounts with SPNs. Kerberoasting is the act of requestin
 
 ## Steps
 
-### 1. impacket from Kali (failed on this KDC)
+### 1. impacket from Kali (failed)
 
 The SPN listing worked as the low-privilege user `student01`:
 
@@ -28,9 +28,9 @@ impacket-GetUserSPNs ws08.local/student01:ChamplainWaze! -dc-ip 192.168.77.53 -r
 
 <img width="1279" height="360" alt="impacket -request returning no hashes, ending in [-] 18" src="https://github.com/user-attachments/assets/8e3b81f4-f8ea-4c6f-a762-10c68f8ff77d" />
 
-**Lab note:** this 2025 KDC rejects impacket's TGS-REP capture with `KDC_ERR_ETYPE_NOSUPP`, shown here as the terse `[-] 18` (etype 18 is AES256). The listing works but `-request` yields zero hashes and writes no hash file. This is the documented behavior for this build, and the correct response is to switch tools rather than fight it. In a real engagement this is the same decision: tools break against real KDCs, so the operator switches tooling, not approach.
+**Lab note:** this 2025 KDC rejects impacket's TGS-REP capture with `KDC_ERR_ETYPE_NOSUPP`, shown here as the terse `[-] 18` (etype 18 is AES256). The listing works but `-request` yields zero hashes and writes no hash file.
 
-### 2. Rubeus from the foothold (worked)
+### 2. Rubeus from the foothold (successful)
 
 Rubeus is pre-staged on the workstation at `C:\Tools\rubeus.exe`. Run from the ws-19-win11 RDP session:
 
