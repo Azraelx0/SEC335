@@ -6,7 +6,7 @@
 
 ## Overview
 
-Offline cracking turns the captured TGS-REP ciphertexts into plaintext service passwords. For etype 23, each password guess is run through the RC4 key derivation (the key is the MD4 of the password) and tested against the ticket blob's checksum. Nothing is sent to the domain during this phase: no failed logons, no lockouts, no KDC involvement. This is why kerberoasting is valued. The only moment with any detection opportunity was the ticket request in Task 5, and the cracking itself happens entirely offline at the attacker's own pace.
+Offline cracking turns the captured TGS-REP ciphertexts into plaintext service passwords. For etype 23, each password guess is run through the RC4 key derivation (the key is the MD4 of the password) and tested against the ticket blob's checksum. Nothing is sent to the domain during this phase: no failed logons, no lockouts, no KDC involvement. Because of this silence, kerberoasting is very valued. The only time anything can detect the attack is during the ticket request in Task 5.
 
 ## Steps
 
@@ -24,7 +24,6 @@ john cracked both hashes it loaded, reporting `0 left`:
 <img width="1080" alt="john cracking the TGS-REP hashes, 2 cracked and 0 left" src="REPLACE_WITH_UPLOADED_IMAGE_URL_1" />
 
 **Tool note:** john reported `Loaded 2 password hashes` even though all three captured hashes are present in the file. The `svc_sql` hash is far larger than the other two, because its service ticket is bigger, and john's `krb5tgs` parser skips a hash that long, so only `svc_iis` and `svc_backup` were loaded. `--show` prints the account as `?` because john does not extract the account name from a `krb5tgs` hash. The account is read from the `$krb5tgs$23$*<account>$...` field of each hash line instead.
-
 
 ## Cracked credentials
 
