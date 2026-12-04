@@ -6,7 +6,7 @@
 
 ## Overview
 
-Offline cracking turns the captured TGS-REP ciphertexts into plaintext service passwords. For etype 23, each password guess is run through the RC4 key derivation (the key is the MD4 of the password) and tested against the ticket blob's checksum. Nothing is sent to the domain during this phase: no failed logons, no lockouts, no KDC involvement. This is why kerberoasting is valued. The only moment with any detection opportunity was the ticket request in Task 5, and the cracking itself happens entirely offline at the attacker's own pace.
+Offline cracking turns the captured TGS-REP ciphertexts into plaintext service passwords. For etype 23, each password guess is run through the RC4 key derivation (the key is the MD4 of the password) and tested against the ticket blob's checksum. Nothing is sent to the domain during this phase: no failed logons, no lockouts, no KDC involvement. Due to this kerberoasting is highly valued, since the only time any detection opportunity happened was the ticket request in Task 5.
 
 ## Steps
 
