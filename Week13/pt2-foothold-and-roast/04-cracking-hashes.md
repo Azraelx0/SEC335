@@ -37,7 +37,7 @@ The result that matters is `svc_backup:trustno1!`. Recon showed `svc_backup` is 
 
 ## Why this phase is silent
 
-Cracking generated no security events on the domain because it is pure local computation against the captured ciphertext. The attacker never contacts the KDC or any domain service while guessing, so there are no authentication attempts, no failed-logon events, and no account lockouts to log. The entire on-domain footprint of this attack was the single batch of service-ticket requests back in Task 5; from the domain's point of view the attack was already over before cracking began.
+Cracking generated no security events on the domain because it is pure local computation against the captured ciphertext. The attacker never contacts the KDC or any domain service while guessing, so there are no authentication attempts, no failed-logon events, and no account lockouts to log. The entire on-domain footprint of this attack was the single batch of service-ticket requests back in Task 5 so from the domain's point of view the attack was already over before cracking began.
 
 ## Remediation
 
