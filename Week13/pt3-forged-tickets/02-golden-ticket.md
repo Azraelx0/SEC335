@@ -22,8 +22,6 @@ impacket-lookupsid 'ws08.local/student01:ChamplainWaze!@192.168.77.53' | grep -o
 
 <img width="970" height="85" alt="image" src="https://github.com/user-attachments/assets/0aab0e53-8c0d-4b0c-9b3c-b71474b99e14" />
 
-This returns `S-1-5-21-308431957-3598334045-657958698`.
-
 ### 2. Forge the AES256 Golden Ticket
 
 `ticketer` mints a TGT claiming to be Administrator (RID 500) in Domain Admins (group 512), signed with the `krbtgt` AES256 key:
