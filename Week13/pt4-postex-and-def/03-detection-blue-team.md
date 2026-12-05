@@ -30,9 +30,9 @@ The three notes that follow are the ones worked in full.
 
 ## Detection note 1: Kerberoasting
 
-**Hypothesis:** An attacker kerberoasting will generate a burst of service-ticket requests (4769) encrypted with RC4 (ticket encryption type 0x17) from a single account, for multiple SPNs that account never normally consumes. On an AES-only domain, RC4 ticket requests are themselves the anomaly.
+**Hypothesis:** An attacker kerberoasting will generate a burst of service-ticket requests (4769) encrypted with RC4 (ticket encryption type 0x17) from a single account, for multiple SPNs that account never normally consumes. On an AES-capable domain, an RC4 service ticket is itself the anomaly.
 
-**Query:**
+**Query (SIEM):**
 
 ```
 EventCode=4769 Ticket_Encryption_Type=0x17
@@ -40,28 +40,43 @@ EventCode=4769 Ticket_Encryption_Type=0x17
 | where distinct_spns > 2
 ```
 
-**Tuning:** Legitimate service-ticket requests are overwhelmingly AES (etype 0x12) on a 2025 domain, and a normal account requests tickets only for the handful of services it actually uses. A true positive is one account requesting several distinct SPNs within seconds, all etype 0x17. In this lab that signature is `student01` pulling tickets for `svc_sql`, `svc_iis`, and `svc_backup` in a single burst, all RC4, which is exactly what the roast in Task 5 produced. Baseline the few accounts that legitimately still use RC4 before enabling the alert, so those do not generate noise.
+**Hunt actually run:** the same logic against the DC's Security log, filtering 4769 events to RC4:
 
-<img width="1812" height="930" alt="image" src="https://github.com/user-attachments/assets/3a6683bf-f087-48a7-89b6-8db7c0fd5857" />
+```
+powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} -MaxEvents 60 | Where-Object { $_.Message -match '0x17' } | Format-List TimeCreated, Id, Message"
+```
+
+<img width="1812" height="930" alt="4769 RC4 service-ticket request: student01 requesting a ticket for svc_backup with ticket encryption type 0x17 from the workstation" src="https://github.com/user-attachments/assets/3a6683bf-f087-48a7-89b6-8db7c0fd5857" />
+
+**What the event shows:** the captured 4769 is `student01@WS08.LOCAL` requesting a service ticket for `svc_backup`, with **Ticket Encryption Type 0x17 (RC4)**, sourced from the workstation `192.168.77.100`. That is the Task 5 roast from the foothold. The sharp detail is in the etype fields: the client advertised AES256 and AES128 alongside RC4, yet the ticket came back RC4. That is because `svc_backup` is marked RC4-only (`msDS-SupportedEncryptionTypes`), so the KDC seals the ticket with the account's RC4 key regardless of what the client prefers. That forced RC4 downgrade on an otherwise AES-capable domain is the exact roastable condition, and it is visible in a single event.
+
+**Tuning:** Legitimate service-ticket requests on a 2025 domain are overwhelmingly AES (etype 0x12), and a normal account requests tickets only for the services it actually uses. A true positive is one account pulling several distinct SPNs in a short window, all etype 0x17, which in this lab is `student01` requesting `svc_sql`, `svc_iis`, and `svc_backup` in one burst. Baseline the few accounts or services legitimately pinned to RC4 before enabling the alert so they do not generate noise, and raise severity when one source requests three or more RC4 tickets within seconds.
 
 ## Detection note 2: Golden Ticket
 
-**Hypothesis:** A Golden Ticket is forged offline, so its use produces service-ticket requests (4769) for an account that has no matching authentication request (4768) in the same window, and the forged ticket carries an impossible lifetime (the default forge is roughly ten years) and may name a nonexistent user or an unusual group set in its PAC.
+**Hypothesis:** A Golden Ticket is a TGT forged offline with the krbtgt key, so its use produces service-ticket requests (4769) for an identity with no matching authentication request (4768) behind it, often from a non-Windows client on a host that is neither the DC nor a normal workstation. The forged ticket also carries an impossible lifetime and can advertise an odd encryption-type set.
 
-**Query:**
+**Query (SIEM):**
 
 ```
-powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} -MaxEvents 80
-| Where-Object { $_.Message -match 'Administrator' }
-| Format-List TimeCreated, Id, Message"
+EventCode=4769 Account_Name="Administrator@WS08.LOCAL"
+| join type=left Logon_GUID [ search EventCode=4768 Account_Name="Administrator@WS08.LOCAL" ]
+| where isnull(matched_4768)      /* service ticket with no preceding TGT */
 ```
 
-<img width="1891" height="976" alt="image" src="https://github.com/user-attachments/assets/642eee88-f22e-4cc6-a72c-dbe48a8a3263" />
+**Hunt actually run:** 4769 events for the Administrator identity on the DC:
 
-Pair this with a rule that flags any Kerberos ticket whose validity window exceeds domain policy (a multi-year lifetime is never legitimate).
+```
+powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} -MaxEvents 80 | Where-Object { $_.Message -match 'Administrator' } | Format-List TimeCreated, Id, Message"
+```
 
-**Tuning:** In normal operation every 4769 is preceded by a 4768 for the same account, because a user authenticates (gets a TGT) before requesting service tickets. A true positive is a 4769 with no corresponding 4768, or a ticket lifetime measured in years. In this lab the forged `Administrator` TGT from Task 8 was minted on Kali with a ~10-year lifetime and used against the DC's `C$` with no real AS-REP behind it, so it appears as service-ticket activity with no authentication pedigree. Tune by confirming your correlation window is wide enough to catch the real 4768 for normal users before alerting on its absence.
+<img width="1891" height="976" alt="4769 service-ticket request for Administrator against WS08-DC$ sourced from the Kali attacker at 192.168.77.2, the golden ticket in use" src="https://github.com/user-attachments/assets/642eee88-f22e-4cc6-a72c-dbe48a8a3263" />
 
+**What the event shows:** this 4769 is a service ticket for `Administrator@WS08.LOCAL` to the service `WS08-DC$` (the DC's machine account, meaning SMB access to the DC), and three details give the forgery away. First, the **Client Address is `::ffff:192.168.77.2`**, the Kali attacker box, not a domain member doing ordinary work, which matches the Task 8 golden-ticket use from Kali. Second, the **advertised etypes include DES-CBC-MD5 and a bare `16`** alongside RC4 and AES, a legacy set a real Windows client never sends but impacket's ticket tooling does, so the client itself is fingerprinted as non-Windows. Third, and most telling, this service request has **no preceding 4768 (TGT request)** for Administrator from that host, because the TGT was never issued by the KDC, it was forged. A normal logon always produces a 4768 before any 4769.
+
+Pair this with a rule that flags any Kerberos ticket whose validity window exceeds domain policy. The Task 8 `describeTicket` output already showed this forged TGT carrying a roughly ten-year lifetime, which no legitimate ticket ever has.
+
+**Tuning:** In normal operation every 4769 is preceded by a 4768 for the same account, because a user authenticates (gets a TGT) before requesting service tickets. True positives are a 4769 with no matching 4768, a service request for a privileged identity from an unexpected host, a non-Windows etype fingerprint, or a multi-year lifetime. The one caution is that `Administrator` may have legitimate logons in a shared lab, which would produce real 4768s, so the discriminator is the pairing: correlate each Administrator 4769 to a 4768 from the same host and window, and alert on the ones that stand alone, like the `192.168.77.2` request above. Running the matching `Id=4768` hunt and showing it returns nothing for that window is the clean way to prove the gap.
 ## Detection note 3: Backdoor account into Domain Admins
 
 **Hypothesis:** An attacker establishing persistence will create a new domain account (4720) and add it to a privileged group (4728 for Domain Admins, a security-enabled global group) in rapid succession, often from a source host that is not a provisioning server.
