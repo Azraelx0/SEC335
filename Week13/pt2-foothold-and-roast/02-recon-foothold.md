@@ -22,7 +22,7 @@ net group "Domain Admins" /domain
 
 `nltest` returns `ws08-dc.ws08.local` at `192.168.77.53`, and the Domain Admins listing returns two members, `Administrator` and `svc_backup`:
 
-<img width="1329" alt="whoami, nltest DC discovery, and Domain Admins membership showing svc_backup" src="REPLACE_WITH_UPLOADED_IMAGE_URL_1" />
+<img width="1339" height="520" alt="image" src="https://github.com/user-attachments/assets/d1dcf46e-e59d-49af-b33e-7baac7b86306" />
 
 A service account appearing next to `Administrator` in Domain Admins is the finding this task is after.
 
@@ -36,7 +36,7 @@ setspn -T ws08.local -Q */*
 
 **Lab note:** the foothold runs as the local account `ws-19-win11\docker`, not a domain account, so an `ActiveDirectory`-module query authenticating as that local user returns nothing from the DC. `setspn` queries through the workstation's domain machine channel, the same mechanism that let `net group` succeed, so it works without supplying domain credentials. A domain-user query (for example `Get-ADUser ... -Credential ws08.local\student01`) would be the alternative.
 
-<img width="836" alt="setspn output listing SPNs, including svc_sql, svc_iis, and svc_backup under Service Accounts" src="REPLACE_WITH_UPLOADED_IMAGE_URL_2" />
+<img width="840" height="812" alt="image" src="https://github.com/user-attachments/assets/4d5ca7fd-d81a-4810-93c6-58e65b44e970" />
 
 Filtering out the DC, `krbtgt`, and computer accounts leaves three user service accounts:
 
