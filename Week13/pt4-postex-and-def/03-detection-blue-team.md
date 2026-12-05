@@ -11,6 +11,8 @@ Every attack in this module was run from the attacker's chair. This task switche
 
 Each note below uses the three-part format a SOC actually runs: a **hypothesis** (what the attack must generate), a **query** (the log source and filter that finds it), and **tuning** (what legitimate traffic looks like so the alert does not cry wolf, and what a true positive looks like in this lab's own logs).
 
+Note that before running any of the powershell commands below a session was re-opened to the DC using `impacket-smbexec -hashes :8d7d16aaca4ce189e04f3155e704fafe 'ws08.local/svc_backup@192.168.77.53'`
+
 ## The detection map
 
 The whole module condensed to what each attack leaves behind:
@@ -54,7 +56,7 @@ powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769
 
 ## Detection note 2: Golden Ticket
 
-**Hypothesis:** A Golden Ticket is a TGT forged offline with the krbtgt key, so its use produces service-ticket requests (4769) for an identity with no matching authentication request (4768) behind it, often from a non-Windows client on a host that is neither the DC nor a normal workstation. The forged ticket also carries an impossible lifetime and can advertise an odd encryption-type set.
+**Hypothesis:** A Golden Ticket is a TGT forged offline with the krbtgt key, so its use produces service-ticket requests (4769) for an identity with no matching authentication request (4768) behind it, often from a non-Windows client on a host that is neither the DC or a normal workstation. The forged ticket also carries an impossible lifetime and can advertise an odd encryption-type set.
 
 **Query (SIEM):**
 
@@ -72,7 +74,7 @@ powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769
 
 <img width="1891" height="976" alt="4769 service-ticket request for Administrator against WS08-DC$ sourced from the Kali attacker at 192.168.77.2, the golden ticket in use" src="https://github.com/user-attachments/assets/642eee88-f22e-4cc6-a72c-dbe48a8a3263" />
 
-**What the event shows:** this 4769 is a service ticket for `Administrator@WS08.LOCAL` to the service `WS08-DC$` (the DC's machine account, meaning SMB access to the DC), and three details give the forgery away. First, the **Client Address is `::ffff:192.168.77.2`**, the Kali attacker box, not a domain member doing ordinary work, which matches the Task 8 golden-ticket use from Kali. Second, the **advertised etypes include DES-CBC-MD5 and a bare `16`** alongside RC4 and AES, a legacy set a real Windows client never sends but impacket's ticket tooling does, so the client itself is fingerprinted as non-Windows. Third, and most telling, this service request has **no preceding 4768 (TGT request)** for Administrator from that host, because the TGT was never issued by the KDC, it was forged. A normal logon always produces a 4768 before any 4769.
+**What the event shows:** this 4769 is a service ticket for `Administrator@WS08.LOCAL` to the service `WS08-DC$` (the DC's machine account, meaning SMB access to the DC), and three details give the forgery away. First, the **Client Address is `::ffff:192.168.77.2`**, the Kali attacker box, not a domain member doing ordinary work, which matches the Task 8 golden-ticket use from Kali. Second, the **advertised etypes include DES-CBC-MD5 and a bare `16`** alongside RC4 and AES, a legacy set a real Windows client never sends but impacket's ticket tooling does, so the client itself is fingerprinted as non-Windows. Third, this service request has **no preceding 4768 (TGT request)** for Administrator from that host, because the TGT was never issued by the KDC, it was forged. A normal logon always produces a 4768 before any 4769.
 
 Pair this with a rule that flags any Kerberos ticket whose validity window exceeds domain policy. The Task 8 `describeTicket` output already showed this forged TGT carrying a roughly ten-year lifetime, which no legitimate ticket ever has.
 
@@ -89,10 +91,9 @@ EventCode=4720 OR (EventCode=4728 Group_Name="Domain Admins")
 | where eventcount>1
 ```
 
-**Hunt actually run:** this is the detection run against the DC's own Security log (ground truth from our own Task 11 activity). A session was first opened on the DC with the Pass-the-Hash credential, then the Security log was queried directly:
+**Hunt actually run:** this is the detection run against the DC's own Security log (ground truth from our own Task 11 activity).
 
 ```
-impacket-smbexec -hashes :8d7d16aaca4ce189e04f3155e704fafe 'ws08.local/svc_backup@192.168.77.53'
 powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4728} -MaxEvents 20 | Format-List TimeCreated, Id, Message"
 ```
 
