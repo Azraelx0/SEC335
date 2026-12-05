@@ -42,6 +42,8 @@ EventCode=4769 Ticket_Encryption_Type=0x17
 
 **Tuning:** Legitimate service-ticket requests are overwhelmingly AES (etype 0x12) on a 2025 domain, and a normal account requests tickets only for the handful of services it actually uses. A true positive is one account requesting several distinct SPNs within seconds, all etype 0x17. In this lab that signature is `student01` pulling tickets for `svc_sql`, `svc_iis`, and `svc_backup` in a single burst, all RC4, which is exactly what the roast in Task 5 produced. Baseline the few accounts that legitimately still use RC4 before enabling the alert, so those do not generate noise.
 
+<img width="1812" height="930" alt="image" src="https://github.com/user-attachments/assets/3a6683bf-f087-48a7-89b6-8db7c0fd5857" />
+
 ## Detection note 2: Golden Ticket
 
 **Hypothesis:** A Golden Ticket is forged offline, so its use produces service-ticket requests (4769) for an account that has no matching authentication request (4768) in the same window, and the forged ticket carries an impossible lifetime (the default forge is roughly ten years) and may name a nonexistent user or an unusual group set in its PAC.
@@ -49,11 +51,12 @@ EventCode=4769 Ticket_Encryption_Type=0x17
 **Query:**
 
 ```
-EventCode=4769 Account_Name=*
-| join type=left Account_Name [ search EventCode=4768 ]
-| where isnull(Logon_GUID_4768)        /* TGS request with no preceding TGT */
-| table _time, Account_Name, Service_Name, Ticket_Options
+powershell -Command "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} -MaxEvents 80
+| Where-Object { $_.Message -match 'Administrator' }
+| Format-List TimeCreated, Id, Message"
 ```
+
+<img width="1891" height="976" alt="image" src="https://github.com/user-attachments/assets/642eee88-f22e-4cc6-a72c-dbe48a8a3263" />
 
 Pair this with a rule that flags any Kerberos ticket whose validity window exceeds domain policy (a multi-year lifetime is never legitimate).
 
