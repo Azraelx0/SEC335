@@ -2,8 +2,6 @@
 
 Writeups, scripts, and notes from an offensive security course that follows the attack lifecycle from start to finish: enumeration, privilege escalation, living off the land, staging and exfiltration, initial access, web application exploitation, and a full Active Directory attack. It covers both Windows and Linux targets. Each week's folder has a detailed writeup of the lab and the commands used, sometimes includes other items.
 
-Course in progress.
-
 Techniques are mapped to **MITRE ATT&CK** where it applies.
 
 ## Contents
