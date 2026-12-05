@@ -1,6 +1,6 @@
 # SEC335: Ethical Hacking
 
-Writeups, scripts, and notes from an offensive security course that follows the attack lifecycle from start to finish: enumeration, privilege escalation, living off the land, staging and exfiltration, initial access, and web application exploitation. It covers both Windows and Linux targets. Each week's folder has a detailed writeup of the lab and the commands used, sometimes includes other items.
+Writeups, scripts, and notes from an offensive security course that follows the attack lifecycle from start to finish: enumeration, privilege escalation, living off the land, staging and exfiltration, initial access, web application exploitation, and a full Active Directory attack. It covers both Windows and Linux targets. Each week's folder has a detailed writeup of the lab and the commands used, sometimes includes other items.
 
 Course in progress.
 
@@ -20,21 +20,13 @@ Techniques are mapped to **MITRE ATT&CK** where it applies.
 | Week 8 | Break | — |
 | [Week 9](./Week9) | Living Off the Land on Linux | Host enumeration script (`enum_lin.sh`) with 25+ categorized output files |
 | [Week 10](./Week10) | Linux Initial Access | Backdoored ELF delivery, tampered Debian package, SSH credential reuse, C2 over an EasyTier mesh |
-| [Week 11](./Week11) | Web App Exploitation (eLECTRA) | Full assessment of a vulnerable web app, organized by difficulty phase (below) |
-
-### Week 11: eLECTRA Web Application Assessment
-
-A multi-phase assessment of a deliberately vulnerable utility company web app, done mostly in Burp Suite. See the [Week 11 overview](./Week11/Web-App-Exp&Discovery.md) for the full task index.
-
-- **Recon:** application mapping, info disclosure, reflected XSS
-- **Beginner:** SQLi auth bypass, IDOR, file upload → RCE
-- **Intermediate:** verbose and blind SQLi (custom extraction script `blind_extract.py`), sqlmap automation, hash cracking, stored XSS, upload filter bypass
-- **Advanced:** `.htaccess` hijacking, command injection, CSRF, SQLi write queries
-- **Remediation:** fixes for each vector *(in progress)*
+| [Week 11](./Week11) | Web App Exploitation (eLECTRA) | Full assessment of a vulnerable web app, organized by difficulty phase: SQLi auth bypass, IDOR, file upload RCE, blind SQLi, sqlmap, stored XSS, `.htaccess` hijacking, command injection, CSRF |
+| [Week 12](./Week12) | Web App Pentest (OAS Admissions Portal) | Formal external-style report: unauthenticated RCE via OS command injection, SQLi auth bypass, IDOR, stored XSS; each finding mapped to WSTG, CWE, and ATT&CK |
+| [Week 13](./Week13) | Active Directory Attack & Post-Exploitation | Full domain-compromise chain on a Server 2025 domain: kerberoasting, DCSync, Golden & Silver tickets, Pass-the-Hash, persistence, and a blue-team detection write-up |
 
 ## Tools Used
 
-`Metasploit` · `msfvenom` · `Burp Suite` · `sqlmap` · `WinPEAS` · `John the Ripper` · `Impacket` · native LOLBins (Windows & Linux) · Python · Bash · Batch
+`Metasploit` · `msfvenom` · `Burp Suite` · `sqlmap` · `Rubeus` · `mimikatz / kiwi` · `Impacket` · `WinPEAS` · `John the Ripper` · `Hashcat` · `faketime` · native LOLBins (Windows & Linux) · Python · Bash · Batch
 
 ## Extras
 
