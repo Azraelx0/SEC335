@@ -12,7 +12,7 @@ Every attack since Task 7 has spent the DCSync loot in a different form. Pass-th
 
 ### 1. Pass-the-Hash with impacket
 
-impacket authenticates straight from the hash. `smbexec` opens a shell as the DC's SYSTEM account, and `wmiexec` opens one as `svc_backup` itself. Both pass the hash with `-hashes` and supply no password:
+impacket authenticates straight from the hash. `smbexec` opens a shell as the DC's SYSTEM account, and `wmiexec` opens one as `svc_backup` itself (here only smbexec is used). Both pass the hash with `-hashes` and supply no password:
 
 ```
 impacket-smbexec -hashes :8d7d16aaca4ce189e04f3155e704fafe 'ws08.local/svc_backup@192.168.77.53'
@@ -23,11 +23,9 @@ impacket-wmiexec -hashes :8d7d16aaca4ce189e04f3155e704fafe 'ws08.local/svc_backu
 
 `smbexec` returns a shell as `nt authority\system` and `wmiexec` as `ws08\svc_backup`. The leading colon in `-hashes :<NT>` is the empty LM half, and there is no password on either line. The only credential supplied is the dumped hash.
 
-**Lab note:** use the user form `svc_backup@192.168.77.53` for the target. The machine form `WS08-DC$@...` breaks name resolution.
-
 ### 2. Configure the Metasploit psexec module
 
-The same hash drives Metasploit's psexec, which connects to `ADMIN$`, drops a service binary, and starts it to deliver a meterpreter payload. The module is pointed at the DC and given the hash in place of a password:
+The same hash works with Metasploit's psexec, which connects to `ADMIN$`, drops a service binary, and starts it to deliver a meterpreter payload. The module is pointed at the DC and given the hash in place of a password:
 
 ```
 use exploit/windows/smb/psexec
@@ -60,7 +58,7 @@ sysinfo
 
 ## Why the hash is a password
 
-Authentication here never involves the plaintext. For NTLM, the server issues a challenge and the client answers with a response computed from the NT hash, so proving possession of the hash is proving the credential. The NT hash is the MD4 of the account's password, and it is also the account's RC4 Kerberos key (Task 1), which is why a single dump is reusable across both NTLM services and RC4 Kerberos. One hash recovered once in Task 7 therefore opens a SYSTEM session on the DC with no password and no cracking.
+Authentication here never involves the plaintext. For NTLM, the server issues a challenge and the client answers with a response computed from the NT hash, so proving possession of the hash is proving the credential. The NT hash is the MD4 of the account's password, and it is also the account's RC4 Kerberos key (Task 1), which is why a single dump is reusable across both NTLM services and RC4 Kerberos. One hash recovered once in Task 7 can then open a SYSTEM session on the DC with no password and no cracking.
 
 Unlike a Golden Ticket, Pass-the-Hash has a kill switch. The hash is tied to the account's current password, so resetting `svc_backup`'s password invalidates it immediately. A forged ticket signed with the `krbtgt` key survives password resets and dies only on a `krbtgt` double rotation, but a real credential like this hash dies the moment the real password changes.
 
